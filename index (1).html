@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motion Academy — Belajar Alight Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D14;
+    --surface:#14171F;
+    --surface-2:#1B1F2B;
+    --line:#262b3a;
+    --text:#F2F1F7;
+    --muted:#9A9CB0;
+    --violet:#7C5CFC;
+    --pink:#FF4D8D;
+    --cyan:#2DE1C2;
+    --grad: linear-gradient(90deg,var(--violet),var(--pink));
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    min-height:100vh;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.02em;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  ::selection{background:var(--violet); color:#fff;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 6vw;
+    background:rgba(11,13,20,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:700;}
+  .brand .dot{width:10px; height:10px; border-radius:2px; background:var(--grad);}
+  .nav-links{display:flex; gap:28px; align-items:center;}
+  .nav-links a{color:var(--muted); font-size:0.92rem; transition:color .2s;}
+  .nav-links a:hover{color:var(--text);}
+  .btn{
+    padding:10px 20px; border-radius:8px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); font-size:0.9rem; font-weight:500;
+    transition:all .2s;
+  }
+  .btn:hover{border-color:var(--violet); background:var(--surface-2);}
+  .btn-grad{
+    border:none; background:var(--grad); color:#fff; font-weight:600;
+  }
+  .btn-grad:hover{filter:brightness(1.1); transform:translateY(-1px);}
+  .user-pill{display:flex; align-items:center; gap:12px;}
+  .user-pill span{font-size:0.85rem; color:var(--muted);}
+
+  /* ---------- LAYOUT VIEWS ---------- */
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:90px 6vw 60px;
+    max-width:1200px; margin:0 auto;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; color:var(--cyan);
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:18px; display:block;
+  }
+  .hero h1{font-size:clamp(2.2rem,4.5vw,3.4rem); line-height:1.08; margin-bottom:20px;}
+  .hero h1 .grad{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero p{color:var(--muted); font-size:1.05rem; max-width:480px; margin-bottom:30px;}
+  .hero-cta{display:flex; gap:14px;}
+
+  /* timeline signature element */
+  .timeline-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px;
+  }
+  .timeline-card .tc-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .timeline-card .tc-head span{font-family:'JetBrains Mono'; font-size:0.75rem; color:var(--muted);}
+  .track{display:flex; flex-direction:column; gap:10px;}
+  .clip-row{display:flex; align-items:center; gap:10px;}
+  .clip-label{width:64px; font-size:0.7rem; color:var(--muted); font-family:'JetBrains Mono';}
+  .clip{
+    height:30px; border-radius:6px; flex:1; position:relative; overflow:hidden;
+    display:flex; align-items:center; padding:0 12px; font-size:0.78rem; font-weight:500; color:#fff;
+  }
+  .clip.basic{background:linear-gradient(90deg,#2DE1C2,#1a9c86); width:40%;}
+  .clip.inter{background:linear-gradient(90deg,#7C5CFC,#4c34a8); width:65%;}
+  .clip.adv{background:linear-gradient(90deg,#FF4D8D,#a82c5a); width:85%;}
+  .scrubber{
+    margin-top:16px; height:2px; background:var(--line); position:relative; border-radius:2px;
+  }
+  .scrubber::after{
+    content:''; position:absolute; left:0; top:-4px; width:2px; height:10px; background:var(--cyan);
+    animation:scrub 4s linear infinite;
+  }
+  @keyframes scrub{0%{left:0%} 100%{left:98%}}
+
+  /* ---------- SECTION GENERIC ---------- */
+  section{padding:70px 6vw; max-width:1200px; margin:0 auto;}
+  .section-head{margin-bottom:40px; max-width:600px;}
+  .section-head .eyebrow{margin-bottom:10px;}
+  .section-head h2{font-size:clamp(1.6rem,3vw,2.2rem); margin-bottom:12px;}
+  .section-head p{color:var(--muted);}
+
+  /* curriculum grid */
+  .level-block{margin-bottom:44px;}
+  .level-head{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .level-tag{
+    font-family:'JetBrains Mono'; font-size:0.72rem; padding:4px 10px; border-radius:5px;
+    text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .level-tag.basic{background:rgba(45,225,194,0.12); color:var(--cyan);}
+  .level-tag.inter{background:rgba(124,92,252,0.14); color:var(--violet);}
+  .level-tag.adv{background:rgba(255,77,141,0.14); color:var(--pink);}
+  .level-head h3{font-size:1.1rem; color:var(--muted); font-weight:500;}
+  .course-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px;}
+  .course-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px;
+    transition:border-color .2s, transform .2s; position:relative;
+  }
+  .course-card:hover{border-color:var(--violet); transform:translateY(-2px);}
+  .course-card .num{font-family:'JetBrains Mono'; font-size:0.75rem; color:var(--muted); margin-bottom:10px; display:block;}
+  .course-card h4{font-size:1rem; margin-bottom:8px;}
+  .course-card p{font-size:0.85rem; color:var(--muted); margin-bottom:14px;}
+  .course-card .meta{display:flex; justify-content:space-between; align-items:center;}
+  .course-card .dur{font-size:0.75rem; color:var(--muted); font-family:'JetBrains Mono';}
+  .lock-badge{font-size:0.7rem; color:var(--muted); display:flex; align-items:center; gap:5px;}
+
+  /* ---------- AUTH ---------- */
+  .auth-wrap{
+    min-height:80vh; display:flex; align-items:center; justify-content:center; padding:60px 6vw;
+  }
+  .auth-card{
+    width:100%; max-width:420px; background:var(--surface); border:1px solid var(--line);
+    border-radius:16px; padding:38px;
+  }
+  .auth-tabs{display:flex; gap:6px; margin-bottom:26px; background:var(--bg); padding:4px; border-radius:9px;}
+  .auth-tab{flex:1; text-align:center; padding:9px; border-radius:6px; font-size:0.88rem; color:var(--muted); font-weight:500;}
+  .auth-tab.active{background:var(--surface-2); color:var(--text);}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.82rem; color:var(--muted); margin-bottom:7px;}
+  .field input{
+    width:100%; padding:11px 14px; border-radius:8px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); font-size:0.92rem; outline:none; transition:border-color .2s;
+  }
+  .field input:focus{border-color:var(--violet);}
+  .auth-note{font-size:0.78rem; color:var(--muted); margin-top:16px; line-height:1.5;}
+  .auth-note b{color:var(--cyan);}
+  .form-msg{font-size:0.82rem; margin-top:10px; display:none;}
+  .form-msg.error{color:var(--pink); display:block;}
+  .form-msg.ok{color:var(--cyan); display:block;}
+  .full{width:100%; padding:12px; border-radius:8px; margin-top:4px;}
+
+  /* modal */
+  .modal-bg{
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-bg.active{display:flex;}
+  .modal{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:30px;
+    max-width:420px; width:100%;
+  }
+  .modal .env-icon{width:44px; height:44px; border-radius:10px; background:var(--grad); display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-size:1.2rem;}
+  .modal h3{margin-bottom:8px;}
+  .modal p{color:var(--muted); font-size:0.88rem; margin-bottom:18px;}
+  .pass-box{
+    background:var(--bg); border:1px dashed var(--violet); border-radius:8px; padding:14px 16px;
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;
+  }
+  .pass-box span{font-family:'JetBrains Mono'; font-size:1.05rem; letter-spacing:0.05em; color:var(--cyan);}
+  .pass-box button{background:none; border:none; color:var(--muted); font-size:0.78rem;}
+  .modal .disclaimer{
+    font-size:0.75rem; color:var(--muted); background:var(--bg); padding:10px 12px; border-radius:8px; margin-bottom:18px;
+  }
+
+  /* ---------- DASHBOARD ---------- */
+  .dash{display:grid; grid-template-columns:290px 1fr; min-height:calc(100vh - 65px);}
+  .sidebar{
+    border-right:1px solid var(--line); padding:30px 20px; background:var(--surface);
+    overflow-y:auto;
+  }
+  .sidebar .hello{font-size:0.82rem; color:var(--muted); margin-bottom:22px;}
+  .sidebar .hello b{color:var(--text);}
+  .sidebar .lvl-title{
+    font-family:'JetBrains Mono'; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--muted); margin:20px 0 10px;
+  }
+  .les-item{
+    display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:8px; cursor:pointer;
+    font-size:0.87rem; color:var(--muted); margin-bottom:2px; transition:background .2s;
+  }
+  .les-item:hover{background:var(--surface-2);}
+  .les-item.active{background:var(--surface-2); color:var(--text); box-shadow:inset 2px 0 0 var(--violet);}
+  .les-item .n{font-family:'JetBrains Mono'; font-size:0.72rem; opacity:0.6; margin-top:2px;}
+  .dash-main{padding:44px 5vw; max-width:820px;}
+  .dash-main .breadcrumb{font-size:0.78rem; color:var(--muted); margin-bottom:14px; font-family:'JetBrains Mono';}
+  .dash-main h2{font-size:1.9rem; margin-bottom:10px;}
+  .dash-main .les-summary{color:var(--muted); margin-bottom:30px; font-size:0.98rem;}
+  .step{
+    display:flex; gap:16px; margin-bottom:26px; padding-bottom:26px; border-bottom:1px solid var(--line);
+  }
+  .step:last-child{border-bottom:none;}
+  .step .step-n{
+    width:32px; height:32px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono'; font-size:0.8rem;
+    color:var(--cyan); flex-shrink:0;
+  }
+  .step h4{font-size:1.02rem; margin-bottom:6px;}
+  .step p{color:var(--muted); font-size:0.92rem;}
+  .step .tip{
+    margin-top:10px; font-size:0.85rem; background:var(--surface); border-left:2px solid var(--violet);
+    padding:9px 12px; border-radius:4px; color:var(--text);
+  }
+
+  /* ---------- ABOUT / FOOTER ---------- */
+  .about-grid{display:grid; grid-template-columns:1fr 1.2fr; gap:50px; align-items:center;}
+  .founder-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:32px; text-align:center;
+  }
+  .founder-avatar{
+    width:76px; height:76px; border-radius:50%; background:var(--grad); margin:0 auto 16px;
+    display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:700; color:#fff;
+  }
+  .founder-card h3{margin-bottom:4px;}
+  .founder-card .role{color:var(--muted); font-size:0.85rem; font-family:'JetBrains Mono'; margin-bottom:16px;}
+  .founder-card p{color:var(--muted); font-size:0.9rem;}
+  footer{
+    border-top:1px solid var(--line); padding:34px 6vw; text-align:center; color:var(--muted); font-size:0.85rem;
+  }
+  footer b{color:var(--text);}
+
+  .hamburger{
+    display:none; flex-direction:column; gap:4px; background:none; border:none; padding:6px;
+  }
+  .hamburger span{width:20px; height:2px; background:var(--text); border-radius:2px;}
+  .mobile-menu{
+    display:none; flex-direction:column; gap:2px; padding:10px 6vw 16px;
+    border-bottom:1px solid var(--line); background:var(--bg);
+  }
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{padding:12px 8px; font-size:0.95rem; color:var(--muted); border-radius:8px;}
+  .mobile-menu a:active{background:var(--surface-2); color:var(--text);}
+
+  @media(max-width:860px){
+    .hero{grid-template-columns:1fr; padding-top:50px;}
+    .about-grid{grid-template-columns:1fr;}
+    .dash{grid-template-columns:1fr;}
+    .sidebar{border-right:none; border-bottom:1px solid var(--line);}
+    .nav-links{display:none;}
+    .hamburger{display:flex;}
+  }
+  @media(max-width:480px){
+    .hero, section{padding-left:5vw; padding-right:5vw;}
+    .auth-card{padding:26px 20px;}
+    .modal{padding:22px 18px;}
+    .founder-card{padding:24px 18px;}
+  }
+  :focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){
+    .scrubber::after{animation:none;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span class="dot"></span> Motion Academy</div>
+  <div class="nav-links">
+    <a href="#" onclick="showView('home');return false;">Beranda</a>
+    <a href="#" onclick="goCurriculum();return false;">Kurikulum</a>
+    <a href="#" onclick="showView('about');return false;">Tentang</a>
+  </div>
+  <div id="navAuthArea"></div>
+  <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Buka menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="showView('home'); closeMobileMenu(); return false;">Beranda</a>
+  <a href="#" onclick="goCurriculum(); closeMobileMenu(); return false;">Kurikulum</a>
+  <a href="#" onclick="showView('about'); closeMobileMenu(); return false;">Tentang</a>
+</div>
+
+<!-- ================= HOME ================= -->
+<div id="view-home" class="view active">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Kelas Alight Motion · Bahasa Indonesia</span>
+      <h1>Kuasai <span class="grad">motion graphics</span> dari layar HP-mu sendiri.</h1>
+      <p>Belajar Alight Motion mulai dari nol sampai bisa bikin transisi, teks animasi, dan efek kelas editor profesional — dipandu langkah demi langkah, tanpa perlu laptop.</p>
+      <div class="hero-cta">
+        <button class="btn btn-grad" onclick="goCurriculum()">Mulai Belajar</button>
+        <button class="btn" onclick="showView('about')">Tentang Kelas Ini</button>
+      </div>
+    </div>
+    <div class="timeline-card">
+      <div class="tc-head"><span>project_kamu.aep</span><span>00:12 / 00:45</span></div>
+      <div class="track">
+        <div class="clip-row"><span class="clip-label">Basic</span><div class="clip basic">Layer, Canvas, Keyframe dasar</div></div>
+        <div class="clip-row"><span class="clip-label">Inter</span><div class="clip inter">Transisi, Masking, Text FX</div></div>
+        <div class="clip-row"><span class="clip-label">Advanced</span><div class="clip adv">Glitch, 3D, Color Grading</div></div>
+      </div>
+      <div class="scrubber"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Kenapa di sini</span>
+      <h2>Belajar dengan urutan yang masuk akal</h2>
+      <p>12 pelajaran disusun dari dasar interface sampai efek rumit, biar kamu nggak loncat-loncat dan bingung sendiri.</p>
+    </div>
+    <div class="course-grid">
+      <div class="course-card"><span class="num">01</span><h4>Struktur belajar bertingkat</h4><p>Basic → Intermediate → Advanced, tiap level bangun dari materi sebelumnya.</p></div>
+      <div class="course-card"><span class="num">02</span><h4>Langkah konkret, bukan teori</h4><p>Setiap pelajaran berisi langkah praktik yang bisa langsung kamu ikuti di aplikasi.</p></div>
+      <div class="course-card"><span class="num">03</span><h4>Akses kapan saja</h4><p>Daftar sekali, login pakai akunmu sendiri kapan pun kamu mau lanjut belajar.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CURRICULUM (locked preview) ================= -->
+<div id="view-curriculum" class="view">
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Kurikulum</span>
+      <h2>12 pelajaran, 3 tingkatan</h2>
+      <p>Klik pelajaran mana pun untuk mulai — kamu akan diminta login atau daftar dulu.</p>
+    </div>
+    <div id="curriculumPreview"></div>
+  </section>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<div id="view-about" class="view">
+  <section>
+    <div class="about-grid">
+      <div class="founder-card">
+        <div class="founder-avatar">BD</div>
+        <h3>Bagas Dayu Pramadi</h3>
+        <div class="role">Pendiri, Motion Academy</div>
+        <p>Membangun Motion Academy supaya belajar motion graphics di HP nggak terasa ribet.</p>
+      </div>
+      <div>
+        <span class="eyebrow">Tentang Motion Academy</span>
+        <h2 style="margin-bottom:16px;">Dibuat untuk editor mobile</h2>
+        <p style="color:var(--muted); margin-bottom:14px;">Motion Academy dirintis oleh <b style="color:var(--text)">Bagas Dayu Pramadi</b> sebagai tempat belajar Alight Motion yang runtut — dari mengenal timeline dan layer, sampai membuat efek glitch dan color grading sendiri.</p>
+        <p style="color:var(--muted);">Semua materi ditulis dalam bahasa yang santai, dengan langkah-langkah yang bisa langsung dipraktikkan, tanpa perlu pengalaman editing sebelumnya.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= AUTH ================= -->
+<div id="view-auth" class="view">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Masuk</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Daftar</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="namamu@email.com">
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input type="text" id="loginPass" required placeholder="Password yang dikirim ke emailmu">
+        </div>
+        <button class="btn btn-grad full" type="submit">Masuk</button>
+        <div class="form-msg" id="loginMsg"></div>
+        <p class="auth-note">Belum punya akun? <b onclick="switchAuthTab('register')" style="cursor:pointer;">Daftar dulu</b> — passwordmu akan dibuatkan otomatis dan "dikirim" ke email.</p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+        <div class="field">
+          <label for="regName">Nama</label>
+          <input type="text" id="regName" required placeholder="Nama lengkap">
+        </div>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" required placeholder="namamu@email.com">
+        </div>
+        <button class="btn btn-grad full" type="submit">Daftar</button>
+        <div class="form-msg" id="registerMsg"></div>
+        <p class="auth-note">Kamu <b>tidak membuat password sendiri</b>. Sistem akan membuatkan password acak dan mengirimkannya ke email yang kamu daftarkan. Password itu yang kamu pakai untuk login selanjutnya.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="view-dashboard" class="view">
+  <div class="dash">
+    <aside class="sidebar">
+      <div class="hello">Halo, <b id="dashUserName">-</b> 👋</div>
+      <div id="sidebarLessons"></div>
+    </aside>
+    <main class="dash-main" id="dashMain"></main>
+  </div>
+</div>
+
+<!-- ================= MODAL: simulasi email ================= -->
+<div class="modal-bg" id="emailModal">
+  <div class="modal">
+    <div class="env-icon">✉️</div>
+    <h3>Password terkirim</h3>
+    <p>Kami sudah "mengirimkan" password ke <span id="modalEmail" class="mono" style="color:var(--text)"></span>. Gunakan password ini untuk login.</p>
+    <div class="pass-box">
+      <span id="modalPass">••••••••</span>
+      <button onclick="copyPass()">Salin</button>
+    </div>
+    <div class="disclaimer">Catatan: ini adalah simulasi front-end. Di versi produksi, password ini dikirim lewat layanan email sungguhan dari server, bukan ditampilkan di layar.</div>
+    <button class="btn btn-grad full" onclick="closeModalAndLogin()">Lanjut ke Login</button>
+  </div>
+</div>
+
+<footer>
+  Motion Academy — didirikan oleh <b>Bagas Dayu Pramadi</b>. Dibuat untuk siapa pun yang mau belajar Alight Motion dari nol.
+</footer>
+
+<script>
+/* ================= DATA ================= */
+const lessons = [
+  // BASIC
+  {id:1, level:'basic', levelLabel:'Basic', title:'Mengenal Interface Alight Motion', duration:'8 menit',
+   summary:'Kenalan dulu sama canvas, timeline, toolbar, dan panel layer sebelum mulai edit apa pun.',
+   steps:[
+    {t:'Buka project baru', d:'Tap tombol "+" di halaman utama, pilih rasio canvas (misalnya 9:16 untuk reels/story).', tip:'Untuk konten TikTok/Reels, pakai 1080x1920 (9:16).'},
+    {t:'Kenali area canvas', d:'Canvas di tengah layar adalah area kerja utama tempat kamu melihat hasil editan secara langsung.'},
+    {t:'Pahami timeline di bawah', d:'Timeline menampilkan semua layer secara horizontal, tiap layer punya baris sendiri sesuai urutan waktu munculnya.'},
+    {t:'Toolbar atas', d:'Berisi tombol undo/redo, play, dan pengaturan project. Toolbar bawah berubah tergantung layer yang sedang dipilih.'},
+    {t:'Panel tambah layer', d:'Tombol "+" di pojok kanan bawah timeline untuk menambahkan teks, media, shape, sticker, atau adjustment layer.'}
+   ]},
+  {id:2, level:'basic', levelLabel:'Basic', title:'Pengaturan Project Baru', duration:'6 menit',
+   summary:'Atur resolusi, frame rate, dan durasi supaya hasil akhir sesuai kebutuhan.',
+   steps:[
+    {t:'Pilih resolusi', d:'Sesuaikan dengan platform tujuan: 1080x1920 untuk vertikal, 1920x1080 untuk YouTube landscape.'},
+    {t:'Atur frame rate (FPS)', d:'30fps cukup untuk kebanyakan konten, 60fps untuk gerakan cepat/slow motion yang lebih halus.', tip:'FPS lebih tinggi = file lebih besar, tapi gerakan lebih smooth.'},
+    {t:'Tentukan durasi awal', d:'Durasi bisa diubah kapan saja lewat pengaturan project (ikon gear di pojok kanan atas).'},
+    {t:'Simpan pengaturan', d:'Setelah sesuai, tap "Buat" — project baru siap dan kamu masuk ke workspace editing.'}
+   ]},
+  {id:3, level:'basic', levelLabel:'Basic', title:'Import Media & Mengatur Layer', duration:'9 menit',
+   summary:'Cara memasukkan video/foto, menyusun urutan layer, dan mengatur durasi tiap klip.',
+   steps:[
+    {t:'Import media', d:'Tap "+" > pilih "Media", lalu pilih video atau foto dari galeri.'},
+    {t:'Geser posisi layer', d:'Tahan dan geser layer di timeline untuk mengubah urutan tampil, atau geser tepi klip untuk memperpanjang/memperpendek durasi.'},
+    {t:'Kunci layer', d:'Gunakan ikon gembok supaya layer tertentu tidak sengaja tergeser saat mengedit layer lain.'},
+    {t:'Susun urutan layer', d:'Layer paling atas di timeline tampil paling depan di canvas — atur urutan sesuai kebutuhan komposisi.'}
+   ]},
+  {id:4, level:'basic', levelLabel:'Basic', title:'Membuat Intro Sederhana', duration:'12 menit',
+   summary:'Praktik pertama: bikin teks intro muncul dengan animasi fade dan slide dasar.',
+   steps:[
+    {t:'Tambah layer teks', d:'Tap "+" > "Teks", ketik nama channel atau judul kontenmu.'},
+    {t:'Atur posisi awal', d:'Pindahkan teks ke posisi awal (misalnya di luar canvas) menggunakan gesture geser di canvas.'},
+    {t:'Tambahkan keyframe pertama', d:'Tap ikon jam pasir di toolbar untuk mengaktifkan mode keyframe pada properti Posisi.'},
+    {t:'Geser playhead & ubah posisi', d:'Geser playhead ke detik berikutnya, lalu pindahkan teks ke posisi akhir — keyframe kedua otomatis terbentuk.'},
+    {t:'Preview hasilnya', d:'Tap tombol play untuk melihat teks bergerak dari posisi awal ke posisi akhir secara otomatis.', tip:'Ini adalah prinsip dasar semua animasi di Alight Motion: dua keyframe dengan nilai berbeda.'}
+   ]},
+  // INTERMEDIATE
+  {id:5, level:'inter', levelLabel:'Intermediate', title:'Keyframe & Easing', duration:'11 menit',
+   summary:'Bikin animasi terasa natural dengan memahami jenis-jenis easing (percepatan gerak).',
+   steps:[
+    {t:'Buka menu keyframe', d:'Tap dan tahan sebuah keyframe di timeline untuk membuka opsi easing.'},
+    {t:'Pahami Linear', d:'Gerakan dengan kecepatan konstan dari awal sampai akhir — terasa kaku, cocok untuk elemen mekanis.'},
+    {t:'Pahami Ease In/Out', d:'Gerakan melambat di awal atau akhir, membuat animasi terasa lebih halus dan alami.'},
+    {t:'Coba Custom Bezier', d:'Atur kurva kecepatan sendiri dengan menarik titik kontrol untuk hasil animasi yang lebih unik.', tip:'Ease Out di akhir gerakan biasanya bikin animasi terasa lebih "matang".'},
+    {t:'Bandingkan hasil', d:'Preview beberapa jenis easing pada layer yang sama untuk membiasakan mata mengenali perbedaannya.'}
+   ]},
+  {id:6, level:'inter', levelLabel:'Intermediate', title:'Transisi Antar Klip', duration:'13 menit',
+   summary:'Bikin perpindahan antar klip video terasa mulus dengan transisi zoom, slide, dan blur.',
+   steps:[
+    {t:'Susun dua klip berurutan', d:'Pastikan ujung klip pertama bertemu dengan awal klip kedua di timeline.'},
+    {t:'Transisi zoom', d:'Tambahkan keyframe skala pada akhir klip pertama (membesar) dan awal klip kedua (mengecil dari besar ke normal).'},
+    {t:'Transisi slide', d:'Gunakan keyframe posisi X untuk menggeser klip keluar layar sambil klip berikutnya masuk dari sisi berlawanan.'},
+    {t:'Transisi blur', d:'Tambahkan efek Gaussian Blur dengan keyframe intensitas naik lalu turun tepat di titik pergantian klip.'},
+    {t:'Sinkronkan dengan beat musik', d:'Jika ada audio, tempatkan titik transisi tepat di ketukan musik untuk hasil yang lebih memukau.'}
+   ]},
+  {id:7, level:'inter', levelLabel:'Intermediate', title:'Text Animation Lanjutan', duration:'14 menit',
+   summary:'Efek typing, split text per huruf, dan teks mengikuti jalur (path text).',
+   steps:[
+    {t:'Efek typing (ketik otomatis)', d:'Gunakan properti "Trim Text" dengan keyframe dari 0% ke 100% supaya teks muncul huruf demi huruf.'},
+    {t:'Split text per huruf', d:'Aktifkan opsi "Split Layer" pada layer teks agar tiap huruf bisa dianimasikan secara terpisah.'},
+    {t:'Animasi stagger', d:'Beri jeda waktu kecil antar keyframe tiap huruf supaya animasi terasa berurutan, bukan serentak.', tip:'Jeda 0.05–0.1 detik antar huruf biasanya sudah terlihat rapi.'},
+    {t:'Text mengikuti path', d:'Gunakan fitur "Path" pada teks untuk membuat tulisan melengkung mengikuti garis yang kamu gambar.'}
+   ]},
+  {id:8, level:'inter', levelLabel:'Intermediate', title:'Masking & Blending Mode', duration:'12 menit',
+   summary:'Sembunyikan atau gabungkan bagian layer dengan mask dan mode pencampuran warna.',
+   steps:[
+    {t:'Tambahkan mask', d:'Pilih layer, tap ikon mask, lalu gambar bentuk (persegi, lingkaran, atau custom) untuk membatasi area yang terlihat.'},
+    {t:'Animasikan mask', d:'Beri keyframe pada posisi/skala mask untuk efek reveal (elemen muncul bertahap dari balik mask).'},
+    {t:'Pahami blending mode', d:'Coba mode Screen (menghilangkan area gelap), Multiply (menghilangkan area terang), dan Add (efek cahaya menyala).'},
+    {t:'Gabungkan dua layer', d:'Terapkan blending mode pada layer di atasnya untuk mencampur warna atau tekstur dengan layer di bawah.'}
+   ]},
+  // ADVANCED
+  {id:9, level:'adv', levelLabel:'Advanced', title:'Efek Shake & Glitch Manual', duration:'15 menit',
+   summary:'Bikin efek getar kamera dan glitch digital dari nol menggunakan keyframe acak.',
+   steps:[
+    {t:'Efek shake dasar', d:'Buat beberapa keyframe posisi dengan nilai acak kecil (naik-turun beberapa piksel) dalam rentang waktu singkat.'},
+    {t:'Percepat interval keyframe', d:'Semakin rapat jarak antar keyframe, semakin cepat dan intens getarannya.'},
+    {t:'Duplikasi layer untuk glitch RGB', d:'Duplikat layer video, geser tiap salinan sedikit dan ubah channel warnanya untuk efek pergeseran warna khas glitch.'},
+    {t:'Tambah noise/distortion', d:'Terapkan efek Noise atau Distortion dengan keyframe intensitas yang naik tiba-tiba lalu turun cepat.', tip:'Kombinasikan dengan potongan klip super pendek (2–4 frame) untuk efek glitch yang lebih tajam.'}
+   ]},
+  {id:10, level:'adv', levelLabel:'Advanced', title:'Color Grading & Adjustment Layer', duration:'13 menit',
+   summary:'Bikin mood warna konsisten di seluruh video menggunakan adjustment layer.',
+   steps:[
+    {t:'Tambah adjustment layer', d:'Tap "+" > "Adjustment Layer", letakkan di paling atas timeline agar memengaruhi semua layer di bawahnya.'},
+    {t:'Atur Curves & Color Balance', d:'Gunakan Curves untuk mengatur kontras per channel warna, dan Color Balance untuk menentukan mood (hangat/dingin).'},
+    {t:'Terapkan LUT', d:'Alight Motion mendukung import file LUT untuk mengaplikasikan preset warna sinematik secara instan.'},
+    {t:'Sesuaikan saturasi & vignette', d:'Turunkan sedikit saturasi untuk kesan sinematik, tambahkan vignette halus di tepi frame untuk fokus ke tengah.'}
+   ]},
+  {id:11, level:'adv', levelLabel:'Advanced', title:'Elemen 3D Sederhana', duration:'14 menit',
+   summary:'Manfaatkan Layer 3D dan Extrude untuk memberi dimensi pada teks atau shape.',
+   steps:[
+    {t:'Aktifkan mode 3D', d:'Pilih layer, aktifkan toggle "3D" di panel properti untuk mengakses sumbu Z (kedalaman).'},
+    {t:'Atur rotasi 3 sumbu', d:'Gunakan rotasi X, Y, Z untuk memutar objek dalam ruang tiga dimensi, bukan hanya datar.'},
+    {t:'Tambahkan Extrude', d:'Pada layer teks/shape, aktifkan "Extrude" untuk memberi ketebalan sehingga terlihat seperti objek solid 3D.'},
+    {t:'Atur pencahayaan', d:'Tambahkan Light Layer dan sesuaikan posisinya agar sisi extrude menampilkan bayangan yang realistis.'}
+   ]},
+  {id:12, level:'adv', levelLabel:'Advanced', title:'Export Settings Optimal', duration:'8 menit',
+   summary:'Ekspor hasil akhir dengan kualitas maksimal tanpa ukuran file membengkak.',
+   steps:[
+    {t:'Buka menu export', d:'Tap ikon export di pojok kanan atas setelah project selesai.'},
+    {t:'Pilih resolusi & bitrate', d:'Gunakan resolusi sesuai project (misalnya 1080p) dan bitrate tinggi (20+ Mbps) untuk detail gerak yang tajam.'},
+    {t:'Pilih format & codec', d:'H.264 (MP4) adalah pilihan paling kompatibel untuk diunggah ke platform manapun.'},
+    {t:'Cek frame rate export', d:'Pastikan FPS export sama dengan FPS project supaya gerakan tidak patah-patah.'},
+    {t:'Render & simpan', d:'Tap "Export", tunggu proses render selesai, lalu video otomatis tersimpan ke galeri perangkatmu.', tip:'Untuk file lebih ringan tanpa banyak kehilangan kualitas, turunkan bitrate secara bertahap sambil membandingkan hasilnya.'}
+   ]}
+];
+
+/* ================= STATE (in-memory, tidak pakai localStorage) ================= */
+let users = {};          // { email: {name, password} }
+let currentUser = null;  // {name, email}
+let pendingRegisterEmail = null;
+let activeLessonId = 1;
+
+/* ================= HELPERS ================= */
+function genPassword(len=8){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  let out = '';
+  for(let i=0;i<len;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  renderNav();
+  closeMobileMenu();
+}
+
+function toggleMobileMenu(){
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMobileMenu(){
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+function goCurriculum(){
+  renderCurriculumPreview();
+  showView('curriculum');
+}
+
+function renderNav(){
+  const area = document.getElementById('navAuthArea');
+  if(currentUser){
+    area.innerHTML = `<div class="user-pill">
+      <span>Halo, ${currentUser.name.split(' ')[0]}</span>
+      <button class="btn" onclick="handleLogout()">Keluar</button>
+    </div>`;
+  } else {
+    area.innerHTML = `<button class="btn btn-grad" onclick="switchAuthTab('login'); showView('auth');">Masuk / Daftar</button>`;
+  }
+}
+
+/* ================= CURRICULUM PREVIEW (locked) ================= */
+function renderCurriculumPreview(){
+  const levels = [
+    {key:'basic', label:'Basic', tagClass:'basic'},
+    {key:'inter', label:'Intermediate', tagClass:'inter'},
+    {key:'adv', label:'Advanced', tagClass:'adv'}
+  ];
+  let html = '';
+  levels.forEach(lv=>{
+    const items = lessons.filter(l=>l.level===lv.key);
+    html += `<div class="level-block">
+      <div class="level-head"><span class="level-tag ${lv.tagClass}">${lv.label}</span><h3>${items.length} pelajaran</h3></div>
+      <div class="course-grid">`;
+    items.forEach(l=>{
+      html += `<div class="course-card" onclick="tryOpenLesson(${l.id})">
+        <span class="num">0${l.id<10?'0'+l.id:l.id}</span>
+        <h4>${l.title}</h4>
+        <p>${l.summary}</p>
+        <div class="meta">
+          <span class="dur">${l.duration}</span>
+          <span class="lock-badge">🔒 ${currentUser? 'Buka' : 'Login untuk buka'}</span>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  document.getElementById('curriculumPreview').innerHTML = html;
+}
+
+function tryOpenLesson(id){
+  activeLessonId = id;
+  if(currentUser){
+    renderDashboard();
+    showView('dashboard');
+  } else {
+    switchAuthTab('login');
+    showView('auth');
+  }
+}
+
+/* ================= AUTH ================= */
+function switchAuthTab(tab){
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+  document.getElementById('loginForm').style.display = tab==='login' ? 'block':'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? 'block':'none';
+  document.getElementById('loginMsg').style.display='none';
+  document.getElementById('registerMsg').style.display='none';
+}
+
+function handleRegister(e){
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const msg = document.getElementById('registerMsg');
+
+  if(users[email]){
+    msg.textContent = 'Email ini sudah terdaftar. Silakan login.';
+    msg.className = 'form-msg error';
+    return;
+  }
+
+  const password = genPassword();
+  users[email] = {name, password};
+
+  document.getElementById('modalEmail').textContent = email;
+  document.getElementById('modalPass').textContent = password;
+  document.getElementById('emailModal').classList.add('active');
+
+  document.getElementById('registerForm').reset();
+}
+
+function copyPass(){
+  const pass = document.getElementById('modalPass').textContent;
+  navigator.clipboard?.writeText(pass);
+}
+
+function closeModalAndLogin(){
+  document.getElementById('emailModal').classList.remove('active');
+  switchAuthTab('login');
+  document.getElementById('loginEmail').value = document.getElementById('modalEmail').textContent;
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value.trim();
+  const msg = document.getElementById('loginMsg');
+
+  const record = users[email];
+  if(!record || record.password !== pass){
+    msg.textContent = 'Email atau password salah. Belum punya akun? Daftar dulu.';
+    msg.className = 'form-msg error';
+    return;
+  }
+
+  currentUser = {name: record.name, email};
+  msg.className = 'form-msg';
+  msg.style.display = 'none';
+  document.getElementById('loginForm').reset();
+  renderNav();
+  renderDashboard();
+  showView('dashboard');
+}
+
+function handleLogout(){
+  currentUser = null;
+  renderNav();
+  showView('home');
+}
+
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+  document.getElementById('dashUserName').textContent = currentUser.name;
+
+  const levels = [
+    {key:'basic', label:'Basic'},
+    {key:'inter', label:'Intermediate'},
+    {key:'adv', label:'Advanced'}
+  ];
+  let sideHtml = '';
+  levels.forEach(lv=>{
+    sideHtml += `<div class="lvl-title">${lv.label}</div>`;
+    lessons.filter(l=>l.level===lv.key).forEach(l=>{
+      sideHtml += `<div class="les-item ${l.id===activeLessonId?'active':''}" onclick="selectLesson(${l.id})">
+        <span class="n">0${l.id<10?'0'+l.id:l.id}</span>
+        <span>${l.title}</span>
+      </div>`;
+    });
+  });
+  document.getElementById('sidebarLessons').innerHTML = sideHtml;
+
+  renderLessonBody();
+}
+
+function selectLesson(id){
+  activeLessonId = id;
+  renderDashboard();
+}
+
+function renderLessonBody(){
+  const lesson = lessons.find(l=>l.id===activeLessonId);
+  let stepsHtml = '';
+  lesson.steps.forEach((s,i)=>{
+    stepsHtml += `<div class="step">
+      <div class="step-n">${i+1}</div>
+      <div>
+        <h4>${s.t}</h4>
+        <p>${s.d}</p>
+        ${s.tip ? `<div class="tip">💡 ${s.tip}</div>` : ''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('dashMain').innerHTML = `
+    <div class="breadcrumb">${lesson.levelLabel} · Pelajaran ${lesson.id} · ${lesson.duration}</div>
+    <h2>${lesson.title}</h2>
+    <p class="les-summary">${lesson.summary}</p>
+    ${stepsHtml}
+  `;
+}
+
+/* ================= INIT ================= */
+renderNav();
+renderCurriculumPreview();
+</script>
+</body>
+</html>
